@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08130f">
+  <title>SmartPark | Live A1</title>
+  <style>
+    :root{color-scheme:dark;--bg:#07110d;--panel:#102019;--panel2:#0b1711;--line:#244235;--muted:#9ab2a4;--white:#eef8f1;--green:#43d391;--red:#ff6670;--amber:#f1c66b}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#1a4932 0,transparent 48%),var(--bg);color:var(--white);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    .wrap{width:min(100% - 32px,1040px);margin:auto}.nav{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}
+    .logo{font-size:23px;font-weight:850;letter-spacing:-.8px}.logo b{color:var(--green)}.navtag{font-size:11px;letter-spacing:1.5px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:8px 12px}
+    .hero{padding:54px 0 28px}.kicker{color:var(--green);font-size:11px;font-weight:800;letter-spacing:2.4px;text-transform:uppercase}.hero h1{font-size:clamp(36px,7vw,64px);line-height:1.02;letter-spacing:-2.5px;margin:13px 0 15px;max-width:720px}.hero p{color:var(--muted);font-size:16px;line-height:1.7;max-width:610px;margin:0}
+    .grid{display:grid;grid-template-columns:1.35fr .8fr;gap:18px;margin:26px 0 60px}.card{background:linear-gradient(145deg,#14271d,#0d1a13);border:1px solid var(--line);border-radius:22px;padding:25px;box-shadow:0 18px 55px #0003}
+    .cardhead{display:flex;align-items:center;justify-content:space-between;gap:12px}.label{font-size:11px;letter-spacing:1.7px;color:var(--muted);font-weight:800}.pill{font-size:11px;font-weight:800;letter-spacing:.7px;border-radius:99px;padding:8px 11px;background:#ffffff0b;border:1px solid var(--line);color:var(--muted)}
+    .slotname{font-size:26px;font-weight:800;margin:18px 0 20px}.statusbox{min-height:190px;border-radius:17px;background:var(--panel2);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+    .signal{width:13px;height:13px;border-radius:50%;display:inline-block;background:var(--amber);box-shadow:0 0 18px currentColor;margin-right:9px}.status{font-size:clamp(32px,6vw,48px);font-weight:900;letter-spacing:1px}.status.available{color:var(--green)}.status.occupied{color:var(--red)}.status.waiting{color:var(--amber)}
+    .statusnote{font-size:13px;color:var(--muted);margin-top:10px}.meta{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}.metaitem{padding:14px;border-radius:13px;background:#ffffff06;border:1px solid #ffffff0c}.metaitem small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.2px;margin-bottom:7px}.metaitem strong{font-size:14px}
+    .side h2{font-size:18px;margin:0 0 15px}.step{display:flex;gap:12px;margin:17px 0}.num{flex:0 0 27px;height:27px;border-radius:9px;background:#1d3a2a;color:var(--green);display:grid;place-items:center;font-size:12px;font-weight:800}.step p{margin:1px 0 0;color:var(--muted);font-size:13px;line-height:1.55}.step strong{color:var(--white)}
+    .foot{border-top:1px solid #ffffff12;padding:20px 0 32px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .hidden{display:none!important}
+    @media(max-width:720px){.hero{padding:40px 0 20px}.grid{grid-template-columns:1fr;margin-top:18px}.card{padding:20px}.statusbox{min-height:165px}.nav{height:66px}}
+  </style>
+</head>
+<body>
+  <header class="wrap nav"><div class="logo">Smart<b>Park</b></div><div class="navtag">SMART PARKING · A1</div></header>
+  <main class="wrap">
+    <section class="hero"><div class="kicker">Connected parking prototype</div><h1>Parking, made <span style="color:var(--green)">smarter.</span></h1><p>Check the live availability of Parking Slot A1. The ESP32 and ultrasonic sensor detect vehicle presence and update the slot status.</p></section>
+    <section class="grid">
+      <article class="card">
+        <div class="cardhead"><div class="label">LIVE PARKING STATUS</div><div class="pill" id="connection">WAITING FOR FEED</div></div>
+        <div class="slotname">Parking Slot A1</div>
+        <div class="statusbox"><div class="status waiting" id="status"><span class="signal"></span>CONNECTING</div><div class="statusnote" id="message">Waiting for the secure status feed…</div></div>
+        <div class="meta">
+          <div class="metaitem"><small>DEVICE</small><strong>ESP32</strong></div>
+          <div class="metaitem"><small>SENSOR</small><strong>HC-SR04</strong></div>
+          <div class="metaitem"><small>LAST UPDATE</small><strong id="updated">—</strong></div>
+          <div class="metaitem"><small>REFRESH</small><strong>Every 2 seconds</strong></div>
+        </div>
+      </article>
+      <aside class="card side">
+        <h2>How it works</h2>
+        <div class="step"><div class="num">01</div><p><strong>Detect</strong><br>The ultrasonic sensor measures the distance in front of the parking slot.</p></div>
+        <div class="step"><div class="num">02</div><p><strong>Process</strong><br>The ESP32 determines whether A1 is available or occupied.</p></div>
+        <div class="step"><div class="num">03</div><p><strong>Display</strong><br>This page displays the latest status received from the secure cloud feed.</p></div>
+        <div class="pill" style="display:inline-block;margin-top:7px">SINGLE-SLOT DEMONSTRATION</div>
+      </aside>
+    </section>
+  </main>
+  <footer class="wrap foot"><span>© SmartPark · Prototype dashboard</span><span id="feedhint">Cloud feed not configured yet</span></footer>
+<script>
+/*
+  PUBLIC STATUS FEED CONFIGURATION:
+  After the cloud status-only endpoint is deployed, paste its PUBLIC HTTPS URL below.
+  Expected JSON: {"status":"available","updated_at":"2026-12-17T...Z"}
+  or {"occupied":false,"updated_at":"..."}.
+  Never put the ESP32 ingest API key or Supabase service-role key in this file.
+*/
+const STATUS_FEED_URL = ""; // Example: "https://your-project.example/status/a1"
+
+const statusEl = document.getElementById("status");
+const messageEl = document.getElementById("message");
+const connectionEl = document.getElementById("connection");
+const updatedEl = document.getElementById("updated");
+const feedHint = document.getElementById("feedhint");
+
+function showState(state, timestamp) {
+  const occupied = state === true || state === "occupied";
+  statusEl.className = "status " + (occupied ? "occupied" : "available");
+  statusEl.innerHTML = '<span class="signal" style="background:'+(occupied?'var(--red)':'var(--green)')+'"></span>' + (occupied ? "OCCUPIED" : "AVAILABLE");
+  messageEl.textContent = occupied ? "A vehicle is detected in this parking slot." : "No vehicle is currently detected in this parking slot.";
+  connectionEl.textContent = "FEED CONNECTED";
+  connectionEl.style.color = "var(--green)";
+  updatedEl.textContent = timestamp ? new Date(timestamp).toLocaleTimeString() : new Date().toLocaleTimeString();
+}
+async function refresh() {
+  if (!STATUS_FEED_URL) {
+    statusEl.className = "status waiting";
+    statusEl.innerHTML = '<span class="signal"></span>NOT CONNECTED';
+    messageEl.textContent = "The public cloud status feed will be connected after backend deployment.";
+    connectionEl.textContent = "SETUP PENDING";
+    feedHint.textContent = "Awaiting secure public A1 status feed";
+    return;
+  }
+  try {
+    const response = await fetch(STATUS_FEED_URL, {cache:"no-store"});
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const data = await response.json();
+    const state = typeof data.occupied === "boolean" ? data.occupied : data.status;
+    if (state !== true && state !== false && state !== "available" && state !== "occupied") throw new Error("Unexpected status format");
+    showState(state, data.updated_at);
+    feedHint.textContent = "Secure A1 status feed";
+  } catch (e) {
+    statusEl.className = "status waiting";
+    statusEl.innerHTML = '<span class="signal"></span>FEED OFFLINE';
+    messageEl.textContent = "Unable to reach the public status feed. Please try again shortly.";
+    connectionEl.textContent = "DISCONNECTED";
+    connectionEl.style.color = "var(--red)";
+  }
+}
+refresh();
+setInterval(refresh, 2000);
+</script>
+</body>
+</html>
